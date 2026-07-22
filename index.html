@@ -3,15 +3,159 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>IncuReconer Reconciliation Copilot</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+    <title>IncuReconer Reconciliation Copilot - Hackathon Master Playbook</title>
     <style>
-        :root {
-            --primary: #4f46e5; --secondary: #7c3aed; --accent: #f59e0b;
-            --bg: #f8fafc; --text: #1e293b; --border: #e2e8f0;
-            --success: #10b981; --warning: #f59e0b; --error: #ef4444; --card-bg: #ffffff;
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: #333; max-width: 900px; margin: 0 auto; padding: 40px; background: #f9f9f9; }
+        .document { background: white; padding: 50px; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h1 { color: #2563eb; border-bottom: 3px solid #2563eb; padding-bottom: 10px; margin-top: 40px; }
+        h2 { color: #1e40af; margin-top: 30px; border-bottom: 1px solid #e5e7eb; padding-bottom: 5px; }
+        h3 { color: #374151; margin-top: 25px; }
+        p, li { font-size: 15px; margin-bottom: 12px; }
+        ul, ol { margin-bottom: 20px; padding-left: 25px; }
+        .highlight { background: #eff6ff; border-left: 4px solid #2563eb; padding: 15px; margin: 20px 0; border-radius: 4px; }
+        .btn { display: inline-block; background: #2563eb; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; cursor: pointer; border: none; font-size: 16px; position: fixed; top: 20px; right: 20px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .btn:hover { background: #1d4ed8; }
+        
+        @media print {
+            body { background: white; padding: 0; }
+            .document { box-shadow: none; padding: 0; }
+            .btn { display: none; }
+            h1 { page-break-before: always; }
+            h1:first-of-type { page-break-before: avoid; }
         }
-        * { margin: 0; padding: 
+    </style>
+</head>
+<body>
+
+    <button class="btn" onclick="window.print()">📥 Download as PDF</button>
+
+    <div class="document">
+        <div style="text-align: center; margin-bottom: 40px;">
+            <h1 style="border: none; font-size: 32px; margin-bottom: 10px;">IncuReconer Reconciliation Copilot</h1>
+            <p style="font-size: 18px; color: #6b7280;">Hackathon Master Playbook & Documentation</p>
+            <p style="font-size: 14px; color: #9ca3af;">AI NOW Physical Bootcamp · Finance & Fintech Track</p>
+        </div>
+
+        <!-- DOCUMENT 1 -->
+        <h1>1. Mentor Explanation & Technical Deep Dive</h1>
+        <p><strong>To:</strong> Hackathon Mentor / Technical Advisor<br>
+        <strong>From:</strong> Team Leader, Reconciliation Copilot<br>
+        <strong>Subject:</strong> Technical Architecture, Execution Strategy, and Responsible AI Implementation</p>
+
+        <h3>1. Executive Summary</h3>
+        <p>We built <strong>Reconciliation Copilot</strong>, a client-side web application that automates the reconciliation of bank statements against internal ledgers. Our core innovation is balancing speed with absolute auditability: a deterministic matching engine handles the obvious cases instantly, while a strictly controlled, optional GenAI layer drafts plain-language narratives for exceptions. Crucially, <strong>zero transactions are auto-approved</strong>; human oversight is hard-coded into the workflow.</p>
+
+        <h3>2. Architecture & Tech Stack</h3>
+        <p>To ensure maximum data privacy and rapid prototyping, we adopted a <strong>100% client-side architecture</strong>. No transaction data is ever uploaded to our servers.</p>
+        <ul>
+            <li><strong>Frontend:</strong> Vanilla HTML5, CSS3, and JavaScript (zero framework overhead, fast load times).</li>
+            <li><strong>Data Parsing:</strong> <code>PapaParse</code> library for robust, client-side CSV parsing and validation.</li>
+            <li><strong>State Management:</strong> In-memory JavaScript objects, with user preferences securely stored in the browser’s <code>localStorage</code>.</li>
+            <li><strong>GenAI Integration:</strong> Anthropic Messages API (or similar). The API key is stored <em>only</em> in the user's browser. Requests are sent directly from the browser to the provider.</li>
+            <li><strong>Export:</strong> Native browser <code>Blob</code> generation for CSV downloads and native <code>window.print()</code> for PDF audit reports.</li>
+        </ul>
+
+        <h3>3. How the Matching Engine Works</h3>
+        <ol>
+            <li><strong>Ingestion:</strong> User uploads two CSVs (Bank Statement, Internal Ledger) with standardized columns (<code>date, reference, description, amount</code>).</li>
+            <li><strong>Deterministic Matching:</strong> The engine first looks for exact matches on Amount + Date + Reference.</li>
+            <li><strong>Fuzzy Matching:</strong> If enabled, it applies rule-based tolerance (e.g., matching amounts with a ±3 days date variance).</li>
+            <li><strong>Exception Queue:</strong> Any transaction that fails steps 2 and 3 is flagged with a baseline rule-based explanation.</li>
+            <li><strong>Optional GenAI Enhancement:</strong> If the user provides an API key, the specific exception's data is sent to the LLM to draft a plain-language narrative. <em>The LLM does not decide the match; it only explains the already-computed discrepancy.</em></li>
+            <li><strong>Human Sign-off:</strong> A named reviewer must manually approve or reject the exception and add a note.</li>
+        </ol>
+
+        <h3>4. Responsible AI Implementation (AI NOW Compliance)</h3>
+        <ul>
+            <li><strong>No Unsafe Automation:</strong> The system <em>never</em> approves, reverses, or releases funds. It only classifies and explains.</li>
+            <li><strong>Data Exposure Mitigation:</strong> All processing happens in the browser. If GenAI is used, only the single exception's fields are transmitted.</li>
+            <li><strong>Hallucination Control:</strong> The GenAI narrative is purely descriptive and is always displayed <em>alongside</em> the deterministic rule-based explanation.</li>
+            <li><strong>Audit Completeness:</strong> Every row from the source files appears exactly once in the exportable audit log, complete with timestamps, reasoning, and the reviewer’s name.</li>
+        </ul>
+        <hr style="margin: 40px 0; border: 0; border-top: 2px dashed #e5e7eb;">
+
+        <!-- DOCUMENT 2 -->
+        <h1>2. Product Requirements Document (PRD)</h1>
+        <p><strong>Product Name:</strong> Reconciliation Copilot<br>
+        <strong>Track:</strong> AI NOW Hackathon – Finance & Fintech<br>
+        <strong>Version:</strong> 1.0 (MVP)</p>
+
+        <h3>1. Product Vision</h3>
+        <p>To eliminate the manual, error-prone drudgery of month-end financial reconciliation by providing finance teams with an intelligent, auditable, and privacy-first copilot that surfaces exceptions clearly and demands human oversight for high-risk decisions.</p>
+
+        <h3>2. Problem Statement</h3>
+        <ul>
+            <li>Finance teams manually eyeball two spreadsheets line-by-line to close the books, wasting dozens of hours per month.</li>
+            <li>Genuine exceptions (bank charges, timing differences, duplicates) get buried in noise.</li>
+            <li>Audit trails are scattered across email threads, Slack messages, and marked-up printouts, creating compliance risks.</li>
+        </ul>
+
+        <h3>3. Core Features & User Stories</h3>
+        <ul>
+            <li><strong>CSV Ingestion:</strong> System accepts CSVs, validates <code>date, reference, description, amount</code> columns, and parses them client-side.</li>
+            <li><strong>Deterministic Matching:</strong> Exact matches (amount + date + ref) and fuzzy matches (±3 days) are flagged as "Matched" with visible reasoning.</li>
+            <li><strong>Exception Queue:</strong> Unmatched items are isolated in a dedicated tab with a baseline rule-based explanation.</li>
+            <li><strong>GenAI Narrative:</strong> User can input an API key; clicking "Generate" sends <em>only</em> the exception data to the LLM and returns a narrative.</li>
+            <li><strong>Human Sign-off:</strong> "Approve" button requires a prompt for the reviewer's name and an optional note before changing status to "Resolved".</li>
+            <li><strong>Audit Export:</strong> System generates a timestamped CSV containing every match, exception, AI narrative, and reviewer name.</li>
+        </ul>
+
+        <h3>4. Non-Functional Requirements</h3>
+        <ul>
+            <li><strong>Privacy & Security:</strong> 100% client-side processing. No database. API keys stored in <code>localStorage</code> only.</li>
+            <li><strong>Performance:</strong> Parse and match a 1,000-row CSV in under 3 seconds.</li>
+            <li><strong>Reliability:</strong> The core reconciliation (deterministic matching) must function perfectly <em>without</em> the GenAI feature enabled.</li>
+        </ul>
+        <hr style="margin: 40px 0; border: 0; border-top: 2px dashed #e5e7eb;">
+
+        <!-- DOCUMENT 3 -->
+        <h1>3. Winning Pitch Deck Script (Investor/Judge Presentation)</h1>
+        <div class="highlight">
+            <em>Note to Team Leader: Speak with confidence, pause for emphasis, and use the "Demo" slide to actually click through the app live.</em>
+        </div>
+
+        <h3>Slide 1: The Hook</h3>
+        <p>"Every month, finance teams across the world lose dozens of hours to the 'month-end close.' They manually eyeball two massive spreadsheets, line by line, trying to find a missing $50 bank fee. Genuine exceptions get buried in noise, and audit trails are scattered across messy email threads. Today, we fix that."</p>
+
+        <h3>Slide 2: The Solution</h3>
+        <p>"Meet Reconciliation Copilot. Built for the AI NOW Finance & Fintech track, it’s an intelligent, privacy-first assistant that ingests bank statements and internal ledgers, auto-matches transactions in seconds, and classifies discrepancies in plain language."</p>
+
+        <h3>Slide 3: Live Demo (The "Aha!" Moment)</h3>
+        <p>"Let me show you how it works. I’m clicking 'Load Demo Data'. Watch the engine. In milliseconds, it clears the obvious matches using deterministic logic. But look here: these three exceptions. Instead of making me guess, the system provides a rule-based explanation. With one click, our optional GenAI layer drafts a plain-language narrative. But here is the most important part..." <em>(Click the Approve button)</em> "...it forces me to type my name. <strong>Nothing is auto-approved.</strong>"</p>
+
+        <h3>Slide 4: Our Secret Sauce (Responsible AI)</h3>
+        <p>"Why will enterprises trust us? Because we built this with Responsible AI at the core. 
+        1. <strong>Privacy:</strong> All processing happens in your browser. 
+        2. <strong>No Hallucination Risks:</strong> The AI <em>only</em> drafts narratives; the deterministic engine makes the actual match. 
+        3. <strong>No Unsafe Automation:</strong> A human <em>must</em> sign off. 
+        4. <strong>Audit Completeness:</strong> Every single action is logged in an exportable, timestamped CSV."</p>
+
+        <h3>Slide 5: The Ask & Vision</h3>
+        <p>"Today, we have a fully functional, privacy-first MVP. To scale, we are seeking seed funding and strategic partnerships to build a secure backend for massive statement volumes and direct API integrations with major ERPs. We are giving finance teams their time back, while making auditors happier than ever. Thank you."</p>
+        <hr style="margin: 40px 0; border: 0; border-top: 2px dashed #e5e7eb;">
+
+        <!-- DOCUMENT 4 -->
+        <h1>4. Judge’s Q&A Study Guide</h1>
+        <p><em>Instructor Note: Do not sound defensive. Acknowledge the judge's valid concern, then pivot to your solution. Speak with authority.</em></p>
+
+        <h3>Q1: "Why should a mid-market finance team buy your tool instead of using BlackLine, Trintech, or Excel?"</h3>
+        <p><strong>Answer:</strong> "Enterprise tools like BlackLine cost upwards of $50,000 a year and take 6–12 months to implement. They are overkill for mid-market companies. On the flip side, Excel is free but unscalable and lacks an audit trail. Reconciliation Copilot is built specifically for that mid-market gap. We offer the AI-powered intelligence and strict audit trails of an enterprise tool, but with a zero-installation, browser-based architecture that can be deployed in an afternoon, not a year."</p>
+
+        <h3>Q2: "Your demo used clean CSVs. How does your agent handle messy real-world financial data?"</h3>
+        <p><strong>Answer:</strong> "In our current MVP, we use a strict data normalization pipeline. Before the matching engine sees the data, we run Regex scripts to strip currency symbols, standardize date formats, and trim whitespace. For our V2 roadmap, we are expanding the GenAI layer to act as an <strong>Extraction Agent</strong>. The LLM will parse messy PDFs and unstructured text, extracting the structured <code>date, reference, description, amount</code> schema <em>before</em> it hits our deterministic matching engine."</p>
+
+        <h3>Q3: "If your GenAI layer hallucinates a narrative, and a junior analyst copies it into an audit report, you’ve created a compliance breach. How do you prevent this?"</h3>
+        <p><strong>Answer:</strong> "This is exactly why we built the system with a <strong>Deterministic Core</strong> and an <strong>Optional GenAI Layer</strong>. First, the AI <em>never</em> makes the match; matching is done by a 100% reproducible, rule-based math engine. Second, we enforce <strong>Human-in-the-Loop (HITL)</strong> at the code level: the 'Approve' button is technically disabled until a human reviewer enters their name and a note. Finally, our UI clearly labels the AI text as an 'Optional AI Draft' right next to the hard-coded, rule-based explanation."</p>
+
+        <h3>Q4: "Your architecture stores the API key in local storage. A bank CISO will reject this. How do you plan to transition to an enterprise-ready architecture?"</h3>
+        <p><strong>Answer:</strong> "You are completely correct. The current client-side architecture is a deliberate choice for this hackathon to ensure rapid prototyping and absolute data privacy—no financial data ever touches our servers. For enterprise deployment, we have a clear security pivot: we will move to a secure backend. API keys will be stored in a secure vault like AWS Secrets Manager. We will implement Single Sign-On (SSO) and deploy a serverless proxy (like AWS API Gateway) to handle the GenAI API calls, ensuring our backend controls the traffic and enforces strict Role-Based Access Control (RBAC)."</p>
+
+        <h3>Q5: "Finance teams are risk-averse. How do you get a finance controller to trust a hackathon project with sensitive data in Week 1?"</h3>
+        <p><strong>Answer:</strong> "Our 90-day pilot plan does <em>not</em> ask them to trust us with their live month-end close on Day 1. In Weeks 1 and 2, we ask for <strong>historical data</strong>. We run a <strong>'Shadow Reconciliation'</strong> alongside their manual process. We don't touch their live books; we just compare our output to their manual output. This allows us to prove our accuracy and tune our fuzzy-matching rules. By Week 7, they already trust the system because they've seen it perfectly replicate their manual work for a month. We de-risk adoption by proving value before asking for trust."</p>
+
+        <div style="text-align: center; margin-top: 50px; color: #9ca3af; font-size: 14px;">
+            <p>Generated for the IncuReconer Reconciliation Copilot Team · AI NOW Hackathon</p>
+        </div>
+    </div>
+</body>
+</html>
